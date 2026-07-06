@@ -1,8 +1,9 @@
 package main.java.com.bookmystay.service;
 
+import main.java.com.bookmystay.model.Room;
 import main.java.com.bookmystay.repository.HotelRepository;
 
-import java.util.Map;
+import java.util.Arrays;
 
 public class InventoryService {
 
@@ -12,73 +13,84 @@ public class InventoryService {
         this.repository = repository;
     }
 
-    // Initialize Inventory
     public void initializeInventory() {
 
-        repository.getRoomInventory().put("Single", 10);
-        repository.getRoomInventory().put("Double", 8);
-        repository.getRoomInventory().put("Suite", 5);
+        repository.getRooms().put("Single",
+                new Room(
+                        "Single",
+                        10,
+                        2000,
+                        Arrays.asList("WiFi", "AC", "TV")
+                ));
 
-        repository.getRoomPrices().put("Single", 2000.0);
-        repository.getRoomPrices().put("Double", 3500.0);
-        repository.getRoomPrices().put("Suite", 6000.0);
+        repository.getRooms().put("Double",
+                new Room(
+                        "Double",
+                        8,
+                        3500,
+                        Arrays.asList("WiFi", "AC", "TV", "Mini Fridge")
+                ));
 
-        System.out.println("Inventory Initialized Successfully.\n");
+        repository.getRooms().put("Suite",
+                new Room(
+                        "Suite",
+                        5,
+                        6000,
+                        Arrays.asList("WiFi", "AC", "TV", "Balcony", "Jacuzzi")
+                ));
+
+        System.out.println("Inventory Initialized Successfully.");
     }
 
-    // Display Inventory
     public void displayInventory() {
 
-        System.out.println("===== HOTEL ROOM INVENTORY =====");
+        System.out.println("\n===== HOTEL INVENTORY =====");
 
-        for (String roomType : repository.getRoomInventory().keySet()) {
+        for (Room room : repository.getRooms().values()) {
 
-            int count = repository.getRoomInventory().get(roomType);
-            double price = repository.getRoomPrices().get(roomType);
-
-            System.out.println("----------------------------");
-            System.out.println("Room Type : " + roomType);
-            System.out.println("Available : " + count);
-            System.out.println("Price     : ₹" + price);
+            System.out.println("------------------------------");
+            System.out.println(room);
         }
 
-        System.out.println("----------------------------");
     }
 
-    // Update Room Count
     public void updateRoomCount(String roomType, int count) {
 
-        if (repository.getRoomInventory().containsKey(roomType)) {
+        Room room = repository.getRooms().get(roomType);
 
-            repository.getRoomInventory().put(roomType, count);
+        if (room != null) {
 
-            System.out.println(roomType + " Room Count Updated.");
+            room.setAvailableCount(count);
+
+            System.out.println(roomType + " room count updated.");
         } else {
-            System.out.println("Room Type Not Found.");
+
+            System.out.println("Room type not found.");
         }
 
     }
 
-    // Update Price
     public void updateRoomPrice(String roomType, double price) {
 
-        if (repository.getRoomPrices().containsKey(roomType)) {
+        Room room = repository.getRooms().get(roomType);
 
-            repository.getRoomPrices().put(roomType, price);
+        if (room != null) {
 
-            System.out.println(roomType + " Price Updated.");
+            room.setPrice(price);
+
+            System.out.println(roomType + " price updated.");
         } else {
-            System.out.println("Room Type Not Found.");
+
+            System.out.println("Room type not found.");
         }
 
     }
 
-    // Check Availability
     public boolean isAvailable(String roomType) {
 
-        Integer rooms = repository.getRoomInventory().get(roomType);
+        Room room = repository.getRooms().get(roomType);
 
-        return rooms != null && rooms > 0;
+        return room != null && room.getAvailableCount() > 0;
     }
 
 }

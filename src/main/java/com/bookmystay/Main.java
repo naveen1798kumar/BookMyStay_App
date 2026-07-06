@@ -2,6 +2,7 @@ package main.java.com.bookmystay;
 
 import main.java.com.bookmystay.repository.HotelRepository;
 import main.java.com.bookmystay.service.InventoryService;
+import main.java.com.bookmystay.service.SearchService;
 
 public class Main {
 
@@ -9,27 +10,30 @@ public class Main {
 
         HotelRepository repository = new HotelRepository();
 
-        InventoryService inventoryService = new InventoryService(repository);
+        InventoryService inventoryService =
+                new InventoryService(repository);
+
+        SearchService searchService =
+                new SearchService(repository);
 
         inventoryService.initializeInventory();
 
         inventoryService.displayInventory();
 
-        inventoryService.updateRoomCount("Suite", 3);
+        inventoryService.updateRoomPrice("Single",2500);
 
-        inventoryService.updateRoomPrice("Single", 2500);
+        inventoryService.updateRoomCount("Suite",3);
+
+        searchService.displayAvailableRooms();
+
+        searchService.searchRoom("Suite");
+
+        searchService.showAmenities("Suite");
 
         System.out.println();
-
-        inventoryService.displayInventory();
-
-        System.out.println();
-
-        System.out.println("Single Available : "
-                + inventoryService.isAvailable("Single"));
 
         System.out.println("Suite Available : "
-                + inventoryService.isAvailable("Suite"));
+                + searchService.isRoomAvailable("Suite"));
 
     }
 
