@@ -2,6 +2,7 @@ package main.java.com.bookmystay.repository;
 
 import main.java.com.bookmystay.model.Reservation;
 import main.java.com.bookmystay.model.Room;
+import main.java.com.bookmystay.model.Service;
 
 import java.util.*;
 
@@ -18,6 +19,9 @@ public class HotelRepository {
 
     // UC4
     private Map<String, Set<String>> allocatedRooms = new HashMap<>();
+
+    // UC5
+    private Map<String, List<Service>> reservationServices = new HashMap<>();
 
     // UC6 (Booking History)
     private List<Reservation> bookingHistory = new ArrayList<>();
@@ -48,6 +52,10 @@ public class HotelRepository {
 
     public List<Reservation> getBookingHistory() {
         return bookingHistory;
+    }
+
+    public Map<String, List<Service>> getReservationServices() {
+        return reservationServices;
     }
 
 }
