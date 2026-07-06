@@ -92,6 +92,11 @@ public class Main {
 
         addOnService.displayServices("R003");
 
+        // UC6 - Booking History & Reporting
+
+        bookingService.viewBookingHistory();
+
+        bookingService.generateReport();
     }
 
 }
