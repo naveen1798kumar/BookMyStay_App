@@ -1,78 +1,118 @@
 package main.java.com.bookmystay.service;
 
 import main.java.com.bookmystay.model.Reservation;
-
-import java.util.LinkedList;
-import java.util.Queue;
+import main.java.com.bookmystay.repository.HotelRepository;
+import main.java.com.bookmystay.util.RoomIdGenerator;
 
 public class BookingService {
 
-    private Queue<Reservation> bookingQueue;
+    private HotelRepository repository;
+    private InventoryService inventoryService;
 
-    public BookingService() {
-        bookingQueue = new LinkedList<>();
+    public BookingService(HotelRepository repository,
+                          InventoryService inventoryService) {
+
+        this.repository = repository;
+        this.inventoryService = inventoryService;
+
     }
 
-    // Add booking request to queue
+    // UC3
     public void addBookingRequest(Reservation reservation) {
 
-        bookingQueue.offer(reservation);
+        repository.getBookingQueue().offer(reservation);
 
         System.out.println("Booking Request Added Successfully.");
-        System.out.println("Reservation ID : " + reservation.getReservationId());
-        System.out.println("Guest Name     : " + reservation.getGuestName());
-        System.out.println();
+
     }
 
-    // Display all booking requests
+    // UC3
     public void viewBookingQueue() {
 
         System.out.println("\n========== BOOKING QUEUE ==========");
 
-        if (bookingQueue.isEmpty()) {
-            System.out.println("No Booking Requests Available.");
+        if (repository.getBookingQueue().isEmpty()) {
+
+            System.out.println("No Booking Requests.");
+
             return;
         }
 
-        for (Reservation reservation : bookingQueue) {
+        for (Reservation reservation : repository.getBookingQueue()) {
+
             System.out.println(reservation);
-            System.out.println("----------------------------------");
-        }
-    }
 
-    // Process the first booking request (FIFO)
-    public Reservation processNextBooking() {
+            System.out.println("-----------------------------");
 
-        if (bookingQueue.isEmpty()) {
-            System.out.println("No Booking Requests To Process.");
-            return null;
         }
 
-        Reservation reservation = bookingQueue.poll();
-
-        System.out.println("\nProcessing Booking Request...");
-        System.out.println("Reservation ID : " + reservation.getReservationId());
-        System.out.println("Guest Name     : " + reservation.getGuestName());
-
-        return reservation;
     }
 
-    // View first booking request without removing it
-    public Reservation peekNextBooking() {
+    // UC4
+    public void confirmNextBooking() {
 
-        return bookingQueue.peek();
+        if (repository.getBookingQueue().isEmpty()) {
+
+            System.out.println("No Booking Requests.");
+
+            return;
+
+        }
+
+        Reservation reservation =
+                repository.getBookingQueue().poll();
+
+        if (!inventoryService.isRoomAvailable(reservation.getRoomType())) {
+
+            System.out.println("Room Not Available.");
+
+            return;
+
+        }
+
+        String roomId =
+                RoomIdGenerator.generateRoomId(reservation.getRoomType());
+
+        reservation.setAllocatedRoomId(roomId);
+
+        reservation.setBookingStatus("Confirmed");
+
+        repository.getBookedRoomIds().add(roomId);
+
+        repository.getAllocatedRooms()
+                .get(reservation.getRoomType())
+                .add(roomId);
+
+        inventoryService.reduceRoomCount(reservation.getRoomType());
+
+        repository.getBookingHistory().add(reservation);
+
+        System.out.println();
+
+        System.out.println("Booking Confirmed");
+
+        System.out.println(reservation);
+
     }
 
-    // Queue size
-    public int getQueueSize() {
+    public void showAllocatedRooms() {
 
-        return bookingQueue.size();
+        System.out.println("\n========== ALLOCATED ROOMS ==========");
+
+        repository.getAllocatedRooms().forEach((type, rooms) -> {
+
+            System.out.println(type + " -> " + rooms);
+
+        });
+
     }
 
-    // Check queue empty
-    public boolean isQueueEmpty() {
+    public void showBookedRoomIds() {
 
-        return bookingQueue.isEmpty();
+        System.out.println("\nBooked Room IDs");
+
+        System.out.println(repository.getBookedRoomIds());
+
     }
 
 }

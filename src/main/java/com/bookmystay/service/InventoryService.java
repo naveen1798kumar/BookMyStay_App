@@ -44,12 +44,33 @@ public class InventoryService {
 
     public void displayInventory() {
 
-        System.out.println("\n===== HOTEL INVENTORY =====");
+        System.out.println("\n========== ROOM INVENTORY ==========");
 
         for (Room room : repository.getRooms().values()) {
 
-            System.out.println("------------------------------");
             System.out.println(room);
+            System.out.println("-----------------------------");
+
+        }
+
+    }
+
+    public boolean isRoomAvailable(String roomType) {
+
+        Room room = repository.getRooms().get(roomType);
+
+        return room != null && room.getAvailableCount() > 0;
+
+    }
+
+    public void reduceRoomCount(String roomType) {
+
+        Room room = repository.getRooms().get(roomType);
+
+        if (room != null && room.getAvailableCount() > 0) {
+
+            room.setAvailableCount(room.getAvailableCount() - 1);
+
         }
 
     }
@@ -62,10 +83,6 @@ public class InventoryService {
 
             room.setAvailableCount(count);
 
-            System.out.println(roomType + " room count updated.");
-        } else {
-
-            System.out.println("Room type not found.");
         }
 
     }
@@ -78,19 +95,8 @@ public class InventoryService {
 
             room.setPrice(price);
 
-            System.out.println(roomType + " price updated.");
-        } else {
-
-            System.out.println("Room type not found.");
         }
 
-    }
-
-    public boolean isAvailable(String roomType) {
-
-        Room room = repository.getRooms().get(roomType);
-
-        return room != null && room.getAvailableCount() > 0;
     }
 
 }

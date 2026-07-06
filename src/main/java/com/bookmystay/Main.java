@@ -10,28 +10,36 @@ public class Main {
 
     public static void main(String[] args) {
 
+        // Repository
         HotelRepository repository = new HotelRepository();
 
+        // Services
         InventoryService inventoryService = new InventoryService(repository);
-
         SearchService searchService = new SearchService(repository);
+        BookingService bookingService =
+                new BookingService(repository, inventoryService);
 
-        BookingService bookingService = new BookingService();
+        // =========================================
+        // UC1 - Initialize Room Inventory
+        // =========================================
 
-        // Initialize Inventory
         inventoryService.initializeInventory();
 
-        // Display Inventory
         inventoryService.displayInventory();
 
-        // Search Room
+        // =========================================
+        // UC2 - Search Rooms
+        // =========================================
+
+        searchService.displayAvailableRooms();
+
         searchService.searchRoom("Suite");
 
         searchService.showAmenities("Suite");
 
-        // -----------------------------
-        // UC3 - Booking Requests
-        // -----------------------------
+        // =========================================
+        // UC3 - Booking Requests (FIFO Queue)
+        // =========================================
 
         Reservation reservation1 =
                 new Reservation("R001", "Tony Stark", "Suite", 3);
@@ -48,14 +56,56 @@ public class Main {
 
         bookingService.viewBookingQueue();
 
-        System.out.println("\nQueue Size : "
-                + bookingService.getQueueSize());
+        // =========================================
+        // UC4 - Confirm Booking & Allocate Room
+        // =========================================
 
-        bookingService.processNextBooking();
+        System.out.println("\n========================================");
+        System.out.println("CONFIRMING BOOKINGS");
+        System.out.println("========================================");
 
-        System.out.println("\nQueue After Processing");
+        bookingService.confirmNextBooking();
 
-        bookingService.viewBookingQueue();
+        bookingService.confirmNextBooking();
+
+        bookingService.confirmNextBooking();
+
+        // =========================================
+        // Updated Inventory
+        // =========================================
+
+        System.out.println("\n========================================");
+        System.out.println("UPDATED INVENTORY");
+        System.out.println("========================================");
+
+        inventoryService.displayInventory();
+
+        // =========================================
+        // Allocated Rooms
+        // =========================================
+
+        bookingService.showAllocatedRooms();
+
+        // =========================================
+        // Booked Room IDs
+        // =========================================
+
+        bookingService.showBookedRoomIds();
+
+        // =========================================
+        // Booking History
+        // =========================================
+
+        System.out.println("\n========================================");
+        System.out.println("BOOKING HISTORY");
+        System.out.println("========================================");
+
+        for (Reservation reservation : repository.getBookingHistory()) {
+
+            System.out.println(reservation);
+            System.out.println("--------------------------------------");
+
+        }
 
     }
 
